@@ -84,4 +84,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') closeLightbox();
   });
 
+  /* ---- scroll-spy: active nav link follows scroll ---- */
+  const navLinks = document.querySelectorAll('.links a:not(.btn-login)');
+  const sectionIds = [];
+  navLinks.forEach(a => {
+    const hash = a.getAttribute('href');
+    if (hash && hash.startsWith('#') && hash.length > 1) {
+      sectionIds.push(hash.substring(1));
+    }
+  });
+
+  if ('IntersectionObserver' in window && sectionIds.length) {
+    let currentActive = '';
+
+    const spyObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          currentActive = entry.target.id;
+        }
+      });
+      // Update active class
+      navLinks.forEach(a => {
+        const hash = a.getAttribute('href');
+        if (hash === '#' + currentActive) {
+          a.classList.add('active');
+        } else {
+          a.classList.remove('active');
+        }
+      });
+    }, {
+      rootMargin: '-20% 0px -60% 0px',
+      threshold: 0
+    });
+
+    sectionIds.forEach(id => {
+      const section = document.getElementById(id);
+      if (section) spyObserver.observe(section);
+    });
+  }
+
 });
