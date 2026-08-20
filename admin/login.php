@@ -21,30 +21,22 @@ if (empty($_SESSION['csrf_token'])) {
 
 // Handle POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Verify CSRF
-    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-        $error = 'Sesi tidak valid. Silakan coba lagi.';
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if ($username === '' || $password === '') {
+        $error = 'Username dan password harus diisi.';
     } else {
-        $username = trim($_POST['username'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $stmt = $pdo->prepare('SELECT id, password_hash FROM admin WHERE username = :u LIMIT 1');
+        $stmt->execute([':u' => $username]);
+        $admin = $stmt->fetch();
 
-        if ($username === '' || $password === '') {
-            $error = 'Username dan password harus diisi.';
+        if ($admin && password_verify($password, $admin['password_hash'])) {
+            setAdminSession($admin['id'], $username);
+            header('Location: /admin/dashboard.php');
+            exit;
         } else {
-            $stmt = $pdo->prepare('SELECT id, password_hash FROM admin WHERE username = :u LIMIT 1');
-            $stmt->execute([':u' => $username]);
-            $admin = $stmt->fetch();
-
-            if ($admin && password_verify($password, $admin['password_hash'])) {
-                // Regenerate session ID to prevent fixation
-                session_regenerate_id(true);
-                $_SESSION['admin_id']   = $admin['id'];
-                $_SESSION['admin_user'] = $username;
-                header('Location: dashboard.php');
-                exit;
-            } else {
-                $error = 'Username atau password salah.';
-            }
+            $error = 'Username atau password salah.';
         }
     }
 }

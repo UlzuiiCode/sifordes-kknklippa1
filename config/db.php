@@ -25,3 +25,5 @@ try {
     http_response_code(500);
     exit('Koneksi database gagal. Error: ' . $e->getMessage());
 }
+
+require_once __DIR__ . '/auth.php';
