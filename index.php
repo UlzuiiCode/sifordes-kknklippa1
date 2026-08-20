@@ -1,6 +1,6 @@
 <?php
 /**
- * SI KLIPPA — Portal Resmi Desa Digital Bandar Klippa
+ * SI KLIPPA — Portal Resmi Desa Bandar Klippa
  * Halaman Utama (Dinamis terhubung MySQL + Fallback)
  */
 $dbOk = false;
@@ -22,7 +22,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
         $galeriList = $stmt->fetchAll();
 
         // Fetch Berita
-        $stmt = $pdo->query("SELECT * FROM berita ORDER BY tanggal DESC, id DESC LIMIT 6");
+        $stmt = $pdo->query("SELECT * FROM berita ORDER BY tanggal DESC, id DESC");
         $beritaList = $stmt->fetchAll();
     } catch (Exception $e) {
         $dbOk = false;
@@ -34,11 +34,11 @@ if (file_exists(__DIR__ . '/config/db.php')) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desa Digital Bandar Klippa — Kec. Percut Sei Tuan</title>
+<title>Desa Bandar Klippa — Kec. Percut Sei Tuan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1.7">
 </head>
 <body>
 <a href="#main" class="skip-link">Lompat ke konten utama</a>
@@ -50,8 +50,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
         <img src="logo.png" alt="Logo Desa Bandar Klippa">
       </div>
       <div class="brand-text">
-        <div class="top">Desa Digital</div>
-        <div class="sub">Bandar Klippa</div>
+        <div class="top">Desa Bandar Klippa</div>
       </div>
     </div>
     <button class="menu-toggle" aria-label="Buka menu">☰</button>
@@ -61,7 +60,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
       <a href="#layanan">Layanan</a>
       <a href="#berita">Berita</a>
       <a href="#galeri">Galeri</a>
-      <a href="#kontak">Kontak</a>
+      <a href="#lokasi">Lokasi</a>
       <a href="admin/login.php" class="btn-login">Login Operator</a>
     </nav>
   </div>
@@ -85,11 +84,11 @@ if (file_exists(__DIR__ . '/config/db.php')) {
             <div class="lbl">Dusun</div>
           </div>
           <div>
-            <div class="num">34.413</div>
-            <div class="lbl">Jiwa terdaftar</div>
+            <div class="num">9.850</div>
+            <div class="lbl">Jumlah penduduk</div>
           </div>
           <div>
-            <div class="num">18,284 km²</div>
+            <div class="num">6,4 km²</div>
             <div class="lbl">Luas wilayah</div>
           </div>
           <div>
@@ -232,40 +231,53 @@ if (file_exists(__DIR__ . '/config/db.php')) {
   </section>
 
   <!-- GALERI -->
-  <section class="layanan" id="galeri">
+  <section id="galeri">
     <div class="wrap">
-      <div class="section-head reveal">
-        <span class="kicker">Galeri Desa</span>
-        <h2>Dokumentasi kegiatan desa</h2>
-        <p>Kumpulan foto kegiatan, pembangunan, dan momen penting Desa Bandar Klippa. Klik foto untuk melihat lebih besar.</p>
+      <div class="section-head-slider reveal">
+        <div class="section-head">
+          <span class="kicker">Galeri Desa</span>
+          <h2>Dokumentasi kegiatan desa</h2>
+          <p>Kumpulan foto kegiatan, pembangunan, dan momen penting Desa Bandar Klippa. Geser untuk melihat foto lainnya, klik untuk memperbesar.</p>
+        </div>
+        <div class="slider-controls">
+          <button type="button" class="slider-nav-btn" data-target="galeriTrack" data-dir="prev" aria-label="Geser Foto Sebelumnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="slider-nav-btn" data-target="galeriTrack" data-dir="next" aria-label="Geser Foto Selanjutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
       </div>
-      <div class="galeri-grid" id="galeriGrid">
-        <?php if (!empty($galeriList)): ?>
-          <?php foreach ($galeriList as $idx => $g): ?>
-            <div class="galeri-item <?= ($idx % 4 == 0) ? 'g-wide' : '' ?>" 
-                 data-caption="<?= htmlspecialchars($g['caption']) ?>" 
-                 style="background-image:url('assets/galeri/<?= htmlspecialchars($g['filename']) ?>'), linear-gradient(135deg,#1B5C53,#123A35);">
-              <span class="galeri-cap"><?= htmlspecialchars($g['caption']) ?></span>
+
+      <div class="slider-track-wrap reveal">
+        <div class="slider-track" id="galeriTrack">
+          <?php if (!empty($galeriList)): ?>
+            <?php foreach ($galeriList as $idx => $g): ?>
+              <div class="galeri-item" 
+                   data-caption="<?= htmlspecialchars($g['caption']) ?>" 
+                   style="background-image:url('assets/galeri/<?= htmlspecialchars($g['filename']) ?>'), linear-gradient(135deg,#1B5C53,#123A35);">
+                <span class="galeri-cap"><?= htmlspecialchars($g['caption']) ?></span>
+              </div>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <!-- Fallback items -->
+            <div class="galeri-item" data-caption="Musyawarah Desa (Musdes)" style="background-image:url('assets/galeri-1.jpg'), linear-gradient(135deg,#1B5C53,#123A35);">
+              <span class="galeri-cap">Musyawarah Desa (Musdes)</span>
             </div>
-          <?php endforeach; ?>
-        <?php else: ?>
-          <!-- Fallback items -->
-          <div class="galeri-item g-wide" data-caption="Musyawarah Desa (Musdes)" style="background-image:url('assets/galeri-1.jpg'), linear-gradient(135deg,#1B5C53,#123A35);">
-            <span class="galeri-cap">Musyawarah Desa (Musdes)</span>
-          </div>
-          <div class="galeri-item" data-caption="Gotong royong warga" style="background-image:url('assets/galeri-2.jpg'), linear-gradient(135deg,#C9A227,#C1602E);">
-            <span class="galeri-cap">Gotong royong warga</span>
-          </div>
-          <div class="galeri-item" data-caption="Posyandu balita" style="background-image:url('assets/galeri-3.jpg'), linear-gradient(135deg,#8FC3B8,#1B5C53);">
-            <span class="galeri-cap">Posyandu balita</span>
-          </div>
-          <div class="galeri-item" data-caption="Pembangunan jalan dusun" style="background-image:url('assets/galeri-4.jpg'), linear-gradient(135deg,#123A35,#0C2622);">
-            <span class="galeri-cap">Pembangunan jalan dusun</span>
-          </div>
-          <div class="galeri-item g-wide" data-caption="Panen raya bersama petani" style="background-image:url('assets/galeri-5.jpg'), linear-gradient(135deg,#C1602E,#C9A227);">
-            <span class="galeri-cap">Panen raya bersama petani</span>
-          </div>
-        <?php endif; ?>
+            <div class="galeri-item" data-caption="Gotong royong warga" style="background-image:url('assets/galeri-2.jpg'), linear-gradient(135deg,#C9A227,#C1602E);">
+              <span class="galeri-cap">Gotong royong warga</span>
+            </div>
+            <div class="galeri-item" data-caption="Posyandu balita" style="background-image:url('assets/galeri-3.jpg'), linear-gradient(135deg,#8FC3B8,#1B5C53);">
+              <span class="galeri-cap">Posyandu balita</span>
+            </div>
+            <div class="galeri-item" data-caption="Pembangunan jalan dusun" style="background-image:url('assets/galeri-4.jpg'), linear-gradient(135deg,#123A35,#0C2622);">
+              <span class="galeri-cap">Pembangunan jalan dusun</span>
+            </div>
+            <div class="galeri-item" data-caption="Panen raya bersama petani" style="background-image:url('assets/galeri-5.jpg'), linear-gradient(135deg,#C1602E,#C9A227);">
+              <span class="galeri-cap">Panen raya bersama petani</span>
+            </div>
+          <?php endif; ?>
+        </div>
       </div>
     </div>
   </section>
@@ -279,6 +291,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
     </div>
   </div>
 
+  
   <!-- LAYANAN -->
   <section class="layanan" id="layanan">
     <div class="wrap">
@@ -323,7 +336,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
       </div>
 
       <div class="faq">
-        <h3 class="sub-heading reveal" style="margin-top:56px;">Pertanyaan Umum</h3>
+        <h3 class="sub-heading reveal" style="margin-top:36px;">Pertanyaan Umum</h3>
         <div class="faq-list">
           <div class="faq-item reveal" data-open="false">
             <button class="faq-q" aria-expanded="false">
@@ -361,70 +374,145 @@ if (file_exists(__DIR__ . '/config/db.php')) {
   <!-- BERITA -->
   <section id="berita">
     <div class="wrap">
-      <div class="section-head reveal">
-        <span class="kicker">Kabar Desa</span>
-        <h2>Berita &amp; pengumuman terbaru</h2>
-        <p>Informasi kegiatan, musyawarah, dan pengumuman resmi dari Pemerintah Desa Bandar Klippa.</p>
+      <div class="section-head-slider reveal">
+        <div class="section-head">
+          <span class="kicker">Kabar Desa</span>
+          <h2>Berita &amp; pengumuman terbaru</h2>
+          <p>Informasi kegiatan, musyawarah, dan pengumuman resmi dari Pemerintah Desa Bandar Klippa. Geser untuk melihat berita lainnya.</p>
+        </div>
+        <div class="slider-controls">
+          <button type="button" class="slider-nav-btn" data-target="beritaTrack" data-dir="prev" aria-label="Geser Berita Sebelumnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="slider-nav-btn" data-target="beritaTrack" data-dir="next" aria-label="Geser Berita Selanjutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
       </div>
-      <div class="berita-grid">
-        <?php if (!empty($beritaList)): ?>
-          <?php foreach ($beritaList as $b): ?>
-            <article class="berita-card reveal">
-              <?php if (!empty($b['gambar']) && file_exists(__DIR__ . '/assets/berita/' . $b['gambar'])): ?>
-                <div class="berita-thumb" style="background-image:url('assets/berita/<?= htmlspecialchars($b['gambar']) ?>');background-size:cover;background-position:center;"></div>
-              <?php else: ?>
-                <div class="berita-thumb" style="background:linear-gradient(135deg,var(--teal),var(--ink))"></div>
-              <?php endif; ?>
+
+      <div class="slider-track-wrap reveal">
+        <div class="slider-track" id="beritaTrack">
+          <?php if (!empty($beritaList)): ?>
+            <?php foreach ($beritaList as $b): ?>
+              <article class="berita-card">
+                <?php if (!empty($b['gambar']) && file_exists(__DIR__ . '/assets/berita/' . $b['gambar'])): ?>
+                  <div class="berita-thumb" style="background-image:url('assets/berita/<?= htmlspecialchars($b['gambar']) ?>');background-size:cover;background-position:center;"></div>
+                <?php else: ?>
+                  <div class="berita-thumb" style="background:linear-gradient(135deg,var(--teal),var(--ink))"></div>
+                <?php endif; ?>
+                <div class="berita-body">
+                  <div class="berita-date"><?= date('d F Y', strtotime($b['tanggal'])) ?></div>
+                  <h3><?= htmlspecialchars($b['judul']) ?></h3>
+                  <p><?= htmlspecialchars($b['isi']) ?></p>
+                </div>
+              </article>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <!-- Fallback items -->
+            <article class="berita-card">
+              <div class="berita-thumb"></div>
               <div class="berita-body">
-                <div class="berita-date"><?= date('d F Y', strtotime($b['tanggal'])) ?></div>
-                <h3><?= htmlspecialchars($b['judul']) ?></h3>
-                <p><?= htmlspecialchars($b['isi']) ?></p>
+                <div class="berita-date">10 Juli 2026</div>
+                <h3>Musdes Penetapan RKP Desa 2027 Digelar Awal Agustus</h3>
+                <p>Seluruh kepala dusun &amp; tokoh masyarakat diundang menyusun prioritas program tahun depan.</p>
               </div>
             </article>
-          <?php endforeach; ?>
-        <?php else: ?>
-          <!-- Fallback items -->
-          <article class="berita-card reveal">
-            <div class="berita-thumb"></div>
-            <div class="berita-body">
-              <div class="berita-date">10 Juli 2026</div>
-              <h3>Musdes Penetapan RKP Desa 2027 Digelar Awal Agustus</h3>
-              <p>Seluruh kepala dusun &amp; tokoh masyarakat diundang menyusun prioritas program tahun depan.</p>
-            </div>
-          </article>
-          <article class="berita-card reveal">
-            <div class="berita-thumb" style="background:linear-gradient(135deg,#E4C765,#C1602E)"></div>
-            <div class="berita-body">
-              <div class="berita-date">2 Juli 2026</div>
-              <h3>Peluncuran Layanan Surat Daring SI Klippa</h3>
-              <p>Warga kini dapat mengajukan surat keterangan tanpa datang ke kantor desa.</p>
-            </div>
-          </article>
-          <article class="berita-card reveal">
-            <div class="berita-thumb" style="background:linear-gradient(135deg,#8FC3B8,#123A35)"></div>
-            <div class="berita-body">
-              <div class="berita-date">24 Juni 2026</div>
-              <h3>Realisasi Dana Desa Triwulan II Tercapai 58%</h3>
-              <p>Progres pembangunan jalan dusun dan program kesehatan sesuai target.</p>
-            </div>
-          </article>
-        <?php endif; ?>
+            <article class="berita-card">
+              <div class="berita-thumb" style="background:linear-gradient(135deg,#E4C765,#C1602E)"></div>
+              <div class="berita-body">
+                <div class="berita-date">2 Juli 2026</div>
+                <h3>Peluncuran Layanan Surat Daring SI Klippa</h3>
+                <p>Warga kini dapat mengajukan surat keterangan tanpa datang ke kantor desa.</p>
+              </div>
+            </article>
+            <article class="berita-card">
+              <div class="berita-thumb" style="background:linear-gradient(135deg,#8FC3B8,#123A35)"></div>
+              <div class="berita-body">
+                <div class="berita-date">24 Juni 2026</div>
+                <h3>Realisasi Dana Desa Triwulan II Tercapai 58%</h3>
+                <p>Progres pembangunan jalan dusun dan program kesehatan sesuai target.</p>
+              </div>
+            </article>
+          <?php endif; ?>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section>
+
+  <!-- LOKASI -->
+  <section class="lokasi" id="lokasi">
     <div class="wrap">
-      <div class="cta-band reveal">
-        <div>
-          <h2>Punya usulan program untuk desa?</h2>
-          <p>Sampaikan aspirasi Anda melalui layanan pengaduan digital, atau hadiri musyawarah dusun berikutnya.</p>
+      <div class="section-head reveal">
+        <span class="kicker">Lokasi &amp; Kontak</span>
+        <h2>Kantor Desa Bandar Klippa</h2>
+        <p>Pusat administrasi, pelayanan warga, dan koordinasi pemerintahan Desa Bandar Klippa.</p>
+      </div>
+      <div class="lokasi-grid">
+        <!-- Info Card -->
+        <div class="lokasi-card reveal">
+          <div>
+            <div class="lokasi-badge">
+              <span class="dot-pulse"></span>
+              Pusat Pelayanan Publik
+            </div>
+            <h3 class="lokasi-title">Informasi Kantor Desa</h3>
+            
+            <div class="lokasi-items">
+              <div class="lokasi-item">
+                <div class="lokasi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a7 7 0 0 1 14 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+                </div>
+                <div class="lokasi-item-text">
+                  <div class="item-label">Alamat Lengkap</div>
+                  <div class="item-val">Jl. Rukun No. 2, Desa Bandar Klippa</div>
+                  <div class="item-sub">Kec. Percut Sei Tuan, Kab. Deli Serdang, Sumut 20371</div>
+                </div>
+              </div>
+
+              <div class="lokasi-item">
+                <div class="lokasi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="lokasi-item-text">
+                  <div class="item-label">Jam Pelayanan</div>
+                  <div class="item-val">Senin – Jumat: 08.00 – 16.00 WIB</div>
+                  <div class="item-sub">Sabtu, Minggu &amp; Libur Nasional: Tutup</div>
+                </div>
+              </div>
+
+              <div class="lokasi-item">
+                <div class="lokasi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
+                </div>
+                <div class="lokasi-item-text">
+                  <div class="item-label">Surel / Email</div>
+                  <div class="item-val">desabandarklippa@gmail.com</div>
+                  <div class="item-sub">Untuk pertanyaan &amp; korespondensi resmi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a href="https://maps.google.com/?q=Kantor+Kepala+Desa+Bandar+Klippa" target="_blank" rel="noopener noreferrer" class="btn-map-nav">
+            <span>Petunjuk Arah di Google Maps</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
         </div>
-        <a href="#layanan" class="btn-primary">Sampaikan Aspirasi</a>
+
+        <!-- Map Card -->
+        <div class="lokasi-map-wrap reveal">
+          <div class="map-topbar">
+            <span class="map-tag">Peta Interaktif</span>
+            <span class="map-coord">3°38'16.8"N 98°46'15.6"E</span>
+          </div>
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3982.0!2d98.7710!3d3.6380!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sKantor+Desa+Bandar+Klippa!5e0!3m2!1sid!2sid!4v1" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
       </div>
     </div>
   </section>
+
+
 </main>
 
 <footer id="kontak">
@@ -435,7 +523,7 @@ if (file_exists(__DIR__ . '/config/db.php')) {
           <div class="brand-mark" aria-hidden="true">
             <img src="logo.png" alt="Logo Desa Bandar Klippa">
           </div>
-          <div class="brand-text"><div class="top">Desa Digital</div><div class="sub">Bandar Klippa</div></div>
+          <div class="brand-text"><div class="top">Desa Bandar Klippa</div></div>
         </div>
         <p class="desc">Portal resmi Pemerintah Desa Bandar Klippa, Kecamatan Percut Sei Tuan, Kabupaten Deli Serdang, Sumatera Utara.</p>
       </div>
@@ -475,6 +563,6 @@ if (file_exists(__DIR__ . '/config/db.php')) {
   </div>
 </footer>
 
-<script src="script.js" defer></script>
+<script src="script.js?v=1.3" defer></script>
 </body>
 </html>

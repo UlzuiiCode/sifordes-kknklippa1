@@ -197,24 +197,7 @@ a{color:inherit;text-decoration:none;}
   background:var(--teal);color:#fff;
 }
 
-/* welcome banner */
-.welcome-banner{
-  background:linear-gradient(135deg,var(--ink),var(--teal));
-  border-radius:var(--radius-lg);padding:36px 40px;
-  color:#fff;margin-bottom:36px;position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-space-between;gap:20px;
-}
-.welcome-banner h3{
-  font-family:var(--font-display);font-size:24px;color:#fff;margin-bottom:8px;
-}
-.welcome-banner p{color:rgba(255,255,255,0.75);font-size:14px;max-width:550px;}
 
-.btn-view-site{
-  display:inline-flex;align-items:center;gap:8px;padding:12px 20px;
-  border-radius:999px;background:#fff;color:var(--ink);font-weight:700;
-  font-size:13.5px;white-space:nowrap;box-shadow:var(--shadow-sm);transition:all .2s;
-}
-.btn-view-site:hover{background:var(--gold-soft);transform:translateY(-2px);}
 
 .mobile-toggle{
   display:none;background:none;border:none;font-size:22px;
@@ -227,13 +210,13 @@ a{color:inherit;text-decoration:none;}
   .main{margin-left:0;}
   .mobile-toggle{display:block;}
   .stat-grid{grid-template-columns:repeat(2,1fr);}
-  .welcome-banner{flex-direction:column;align-items:flex-start;}
+
 }
 @media(max-width:540px){
   .stat-grid{grid-template-columns:1fr;}
   .content{padding:24px 18px;}
   .topbar{padding:14px 18px;}
-  .welcome-banner{padding:28px 24px;}
+
 }
 </style>
 </head>
@@ -246,8 +229,7 @@ a{color:inherit;text-decoration:none;}
       <img src="../logo.png" alt="Logo">
     </div>
     <div class="sidebar-brand-text">
-      <div class="top">Desa Digital</div>
-      <div class="sub">Bandar Klippa</div>
+      <div class="top">Desa Bandar Klippa</div>
     </div>
   </div>
 
@@ -293,14 +275,7 @@ a{color:inherit;text-decoration:none;}
   </header>
 
   <div class="content">
-    <!-- Welcome -->
-    <div class="welcome-banner">
-      <div>
-        <h3>Selamat datang, <?= $adminUser ?> 👋</h3>
-        <p>Panel operator Desa Digital Bandar Klippa. Pilih menu di bawah atau di sidebar untuk mengelola berita, galeri foto, dan data dusun.</p>
-      </div>
-      <a href="../index.php" target="_blank" class="btn-view-site">Lihat Situs Publik ↗</a>
-    </div>
+
 
     <!-- Stats -->
     <div class="stat-grid">
@@ -308,8 +283,8 @@ a{color:inherit;text-decoration:none;}
         <div class="stat-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         </div>
-        <div class="stat-num">34.413</div>
-        <div class="stat-lbl">Jiwa terdaftar</div>
+        <div class="stat-num">9.850</div>
+        <div class="stat-lbl">Jumlah Penduduk</div>
       </div>
       <div class="stat-card">
         <div class="stat-icon">

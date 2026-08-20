@@ -58,6 +58,84 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  /* ---- slider navigation buttons (galeri & berita) ---- */
+  document.querySelectorAll('.slider-nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = btn.getAttribute('data-target');
+      const dir = btn.getAttribute('data-dir');
+      const track = document.getElementById(targetId);
+      if (!track) return;
+      
+      const card = track.querySelector('.galeri-item, .berita-card');
+      const cardWidth = card ? (card.offsetWidth + 20) : 340;
+      const scrollStep = cardWidth * 1.5;
+      
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      
+      if (dir === 'next') {
+        if (track.scrollLeft >= maxScroll - 15) {
+          // Loop back to start if already at the end
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: scrollStep, behavior: 'smooth' });
+        }
+      } else {
+        if (track.scrollLeft <= 15) {
+          // Loop to end if at start
+          track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: -scrollStep, behavior: 'smooth' });
+        }
+      }
+    });
+  });
+
+  /* ---- drag-to-scroll for slider tracks ---- */
+  document.querySelectorAll('.slider-track').forEach(slider => {
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+    let hasDragged = false;
+
+    slider.addEventListener('mousedown', (e) => {
+      isDown = true;
+      hasDragged = false;
+      slider.classList.add('dragging');
+      startX = e.pageX - slider.offsetLeft;
+      scrollLeft = slider.scrollLeft;
+    });
+
+    slider.addEventListener('mouseleave', () => {
+      isDown = false;
+      slider.classList.remove('dragging');
+    });
+
+    slider.addEventListener('mouseup', () => {
+      isDown = false;
+      slider.classList.remove('dragging');
+    });
+
+    slider.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - slider.offsetLeft;
+      const walk = (x - startX) * 1.4;
+      if (Math.abs(walk) > 6) {
+        hasDragged = true;
+      }
+      slider.scrollLeft = scrollLeft - walk;
+    });
+
+    slider.addEventListener('click', (e) => {
+      if (hasDragged) {
+        e.stopPropagation();
+        e.preventDefault();
+        hasDragged = false;
+      }
+    }, true);
+  });
+
   /* ---- gallery lightbox ---- */
   const lightbox = document.getElementById('lightbox');
   const lightboxFrame = document.getElementById('lightboxFrame');
@@ -65,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxClose = document.getElementById('lightboxClose');
 
   document.querySelectorAll('.galeri-item').forEach(item => {
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (e) => {
       const bg = item.style.backgroundImage;
       lightboxFrame.style.backgroundImage = bg;
       lightboxCap.textContent = item.dataset.caption || '';
