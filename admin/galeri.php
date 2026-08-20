@@ -156,11 +156,12 @@ $daftar = $pdo->query("SELECT * FROM galeri ORDER BY urutan ASC, id DESC")->fetc
   <?php else: ?>
     <div class="galeri-grid">
     <?php foreach ($daftar as $g): ?>
-        <?php 
-          $gSrc = (strpos($g['filename'], 'data:image') === 0) 
-            ? $g['filename'] 
-            : '../assets/galeri/' . $g['filename'];
-        ?>
+      <?php 
+        $gSrc = (strpos($g['filename'], 'data:image') === 0) 
+          ? $g['filename'] 
+          : '../assets/galeri/' . $g['filename'];
+      ?>
+      <div class="galeri-card">
         <img src="<?= htmlspecialchars($gSrc) ?>" alt="<?= htmlspecialchars($g['caption']) ?>">
         <div class="galeri-card-body">
           <p><?= htmlspecialchars($g['caption']) ?></p>
