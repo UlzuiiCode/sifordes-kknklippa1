@@ -7,7 +7,9 @@ if (!isset($_SESSION['admin_id'])) { header('Location: login.php'); exit; }
 require_once __DIR__ . '/../config/db.php';
 
 $uploadDir = __DIR__ . '/../assets/berita/';
-if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+if (!is_dir($uploadDir)) {
+    @mkdir($uploadDir, 0755, true);
+}
 
 $pesan = '';
 $edit = null;
@@ -17,9 +19,9 @@ if (isset($_GET['hapus'])) {
     $stmt = $pdo->prepare("SELECT gambar FROM berita WHERE id = ?");
     $stmt->execute([$_GET['hapus']]);
     $b = $stmt->fetch();
-    if ($b && $b['gambar']) {
+    if ($b && $b['gambar'] && strpos($b['gambar'], 'data:image') !== 0) {
         $imgPath = $uploadDir . $b['gambar'];
-        if (file_exists($imgPath)) unlink($imgPath);
+        if (file_exists($imgPath)) @unlink($imgPath);
     }
     $stmt = $pdo->prepare("DELETE FROM berita WHERE id = ?");
     $stmt->execute([$_GET['hapus']]);
@@ -53,13 +55,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $allowed = ['jpg','jpeg','png','webp','gif'];
 
             if (in_array($ext, $allowed) && $file['size'] <= 5 * 1024 * 1024) {
-                $gambarName = 'berita-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-                move_uploaded_file($file['tmp_name'], $uploadDir . $gambarName);
-
-                // If editing and new image uploaded, delete old image
-                if ($editId && !empty($edit['gambar'])) {
-                    $oldPath = $uploadDir . $edit['gambar'];
-                    if (file_exists($oldPath)) unlink($oldPath);
+                $filename = 'berita-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+                $targetFile = $uploadDir . $filename;
+                
+                if (@move_uploaded_file($file['tmp_name'], $targetFile)) {
+                    $gambarName = $filename;
+                    if ($editId && !empty($edit['gambar']) && strpos($edit['gambar'], 'data:image') !== 0) {
+                        $oldPath = $uploadDir . $edit['gambar'];
+                        if (file_exists($oldPath)) @unlink($oldPath);
+                    }
+                } else {
+                    // Fallback for Vercel Serverless read-only filesystem
+                    $mime = mime_content_type($file['tmp_name']) ?: 'image/' . $ext;
+                    $data = file_get_contents($file['tmp_name']);
+                    $gambarName = 'data:' . $mime . ';base64,' . base64_encode($data);
                 }
             }
         }
@@ -73,12 +82,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$judul, $isi, $tanggal, $editId]);
             }
             header('Location: berita.php?msg=update');
+            exit;
         } else {
             $stmt = $pdo->prepare("INSERT INTO berita (judul, isi, tanggal, gambar) VALUES (?, ?, ?, ?)");
             $stmt->execute([$judul, $isi, $tanggal, $gambarName]);
             header('Location: berita.php?msg=tambah');
+            exit;
         }
-        exit;
     }
 }
 
@@ -198,8 +208,18 @@ tr:hover td{background:rgba(246,242,230,0.5);}
       <?php foreach ($daftar as $b): ?>
         <tr>
           <td>
-            <?php if (!empty($b['gambar']) && file_exists(__DIR__ . '/../assets/berita/' . $b['gambar'])): ?>
-              <img src="../assets/berita/<?= htmlspecialchars($b['gambar']) ?>" class="thumb-mini" alt="Foto">
+            <?php 
+              $thumbSrc = '';
+              if (!empty($b['gambar'])) {
+                  if (strpos($b['gambar'], 'data:image') === 0) {
+                      $thumbSrc = $b['gambar'];
+                  } elseif (file_exists(__DIR__ . '/../assets/berita/' . $b['gambar'])) {
+                      $thumbSrc = '../assets/berita/' . $b['gambar'];
+                  }
+              }
+            ?>
+            <?php if ($thumbSrc): ?>
+              <img src="<?= htmlspecialchars($thumbSrc) ?>" class="thumb-mini" alt="Foto">
             <?php else: ?>
               <div class="thumb-mini" style="display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;">No Foto</div>
             <?php endif; ?>

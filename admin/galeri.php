@@ -8,18 +8,20 @@ require_once __DIR__ . '/../config/db.php';
 
 $pesan = '';
 $uploadDir = __DIR__ . '/../assets/galeri/';
-if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+if (!is_dir($uploadDir)) {
+    @mkdir($uploadDir, 0755, true);
+}
 
 // DELETE
 if (isset($_GET['hapus'])) {
     $stmt = $pdo->prepare("SELECT filename FROM galeri WHERE id = ?");
     $stmt->execute([$_GET['hapus']]);
     $row = $stmt->fetch();
-    if ($row) {
+    if ($row && strpos($row['filename'], 'data:image') !== 0) {
         $filepath = $uploadDir . $row['filename'];
-        if (file_exists($filepath)) unlink($filepath);
-        $pdo->prepare("DELETE FROM galeri WHERE id = ?")->execute([$_GET['hapus']]);
+        if (file_exists($filepath)) @unlink($filepath);
     }
+    $pdo->prepare("DELETE FROM galeri WHERE id = ?")->execute([$_GET['hapus']]);
     header('Location: galeri.php?msg=hapus');
     exit;
 }
@@ -43,15 +45,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pesan = '❌ Ukuran file maksimal 5 MB.';
         } else {
             $newName = 'galeri-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-            if (move_uploaded_file($file['tmp_name'], $uploadDir . $newName)) {
-                $urutan = (int)($pdo->query("SELECT COALESCE(MAX(urutan),0)+1 FROM galeri")->fetchColumn());
-                $stmt = $pdo->prepare("INSERT INTO galeri (caption, filename, urutan) VALUES (?, ?, ?)");
-                $stmt->execute([$caption, $newName, $urutan]);
-                header('Location: galeri.php?msg=upload');
-                exit;
+            $targetFile = $uploadDir . $newName;
+            
+            $storedFilename = '';
+            if (@move_uploaded_file($file['tmp_name'], $targetFile)) {
+                $storedFilename = $newName;
             } else {
-                $pesan = '❌ Gagal menyimpan file. Cek permission folder assets/galeri/.';
+                // Fallback for Vercel Serverless read-only filesystem
+                $mime = mime_content_type($file['tmp_name']) ?: 'image/' . $ext;
+                $data = file_get_contents($file['tmp_name']);
+                $storedFilename = 'data:' . $mime . ';base64,' . base64_encode($data);
             }
+
+            $urutan = (int)($pdo->query("SELECT COALESCE(MAX(urutan),0)+1 FROM galeri")->fetchColumn());
+            $stmt = $pdo->prepare("INSERT INTO galeri (caption, filename, urutan) VALUES (?, ?, ?)");
+            $stmt->execute([$caption, $storedFilename, $urutan]);
+            header('Location: galeri.php?msg=upload');
+            exit;
         }
     }
 }
@@ -146,8 +156,12 @@ $daftar = $pdo->query("SELECT * FROM galeri ORDER BY urutan ASC, id DESC")->fetc
   <?php else: ?>
     <div class="galeri-grid">
     <?php foreach ($daftar as $g): ?>
-      <div class="galeri-card">
-        <img src="../assets/galeri/<?= htmlspecialchars($g['filename']) ?>" alt="<?= htmlspecialchars($g['caption']) ?>">
+        <?php 
+          $gSrc = (strpos($g['filename'], 'data:image') === 0) 
+            ? $g['filename'] 
+            : '../assets/galeri/' . $g['filename'];
+        ?>
+        <img src="<?= htmlspecialchars($gSrc) ?>" alt="<?= htmlspecialchars($g['caption']) ?>">
         <div class="galeri-card-body">
           <p><?= htmlspecialchars($g['caption']) ?></p>
           <a href="?hapus=<?= $g['id'] ?>" class="hapus-btn" onclick="return confirm('Hapus foto ini?')">Hapus</a>

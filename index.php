@@ -253,9 +253,14 @@ if (file_exists(__DIR__ . '/config/db.php')) {
         <div class="slider-track" id="galeriTrack">
           <?php if (!empty($galeriList)): ?>
             <?php foreach ($galeriList as $idx => $g): ?>
+              <?php 
+                $imgSrc = (strpos($g['filename'], 'data:image') === 0) 
+                  ? $g['filename'] 
+                  : 'assets/galeri/' . $g['filename'];
+              ?>
               <div class="galeri-item" 
                    data-caption="<?= htmlspecialchars($g['caption']) ?>" 
-                   style="background-image:url('assets/galeri/<?= htmlspecialchars($g['filename']) ?>'), linear-gradient(135deg,#1B5C53,#123A35);">
+                   style="background-image:url('<?= htmlspecialchars($imgSrc) ?>'), linear-gradient(135deg,#1B5C53,#123A35);">
                 <span class="galeri-cap"><?= htmlspecialchars($g['caption']) ?></span>
               </div>
             <?php endforeach; ?>
@@ -395,8 +400,18 @@ if (file_exists(__DIR__ . '/config/db.php')) {
           <?php if (!empty($beritaList)): ?>
             <?php foreach ($beritaList as $b): ?>
               <article class="berita-card">
-                <?php if (!empty($b['gambar']) && file_exists(__DIR__ . '/assets/berita/' . $b['gambar'])): ?>
-                  <div class="berita-thumb" style="background-image:url('assets/berita/<?= htmlspecialchars($b['gambar']) ?>');background-size:cover;background-position:center;"></div>
+                <?php 
+                  $imgUrl = '';
+                  if (!empty($b['gambar'])) {
+                      if (strpos($b['gambar'], 'data:image') === 0) {
+                          $imgUrl = $b['gambar'];
+                      } elseif (file_exists(__DIR__ . '/assets/berita/' . $b['gambar'])) {
+                          $imgUrl = 'assets/berita/' . $b['gambar'];
+                      }
+                  }
+                ?>
+                <?php if ($imgUrl): ?>
+                  <div class="berita-thumb" style="background-image:url('<?= htmlspecialchars($imgUrl) ?>');background-size:cover;background-position:center;"></div>
                 <?php else: ?>
                   <div class="berita-thumb" style="background:linear-gradient(135deg,var(--teal),var(--ink))"></div>
                 <?php endif; ?>
